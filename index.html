@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Anh yêu em, DƯƠNG À</title>
+  <meta name="description" content="Trang dành riêng cho Dương ♡" />
+  <style>
+    /* ========== Reset nho nhỏ & biến màu ========== */
+    :root{
+      --bg1:#ffdde1;         /* hồng phấn */
+      --bg2:#ee9ca7;         /* hồng pastel */
+      --ink:#2a2a2a;
+      --white:#ffffff;
+      --accent:#ff4d6d;      /* hồng đậm cho trái tim */
+      --glow: rgba(255, 77, 109, .35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--ink);
+      background: radial-gradient(1200px 800px at 20% -10%, #fff1f3 0%, transparent 60%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* ========== Cổng mật khẩu (overlay) ========== */
+    .gate{
+      position:fixed; inset:0;
+      display:grid; place-items:center;
+      background:
+        radial-gradient(1000px 600px at 80% 120%, #ffe8ed 0%, transparent 60%),
+        linear-gradient(135deg, #ffd7e0 0%, #ffc2d1 100%);
+      transition: opacity .6s ease, visibility .6s ease;
+      z-index:999;
+    }
+    .gate.hidden{opacity:0; visibility:hidden}
+    .card{
+      width:min(92vw, 420px);
+      background:rgba(255,255,255,.85);
+      backdrop-filter: blur(8px);
+      border-radius:20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.12);
+      padding:24px;
+    }
+    .card h1{
+      margin:0 0 12px;
+      font-size:clamp(20px, 4.5vw, 26px);
+      text-align:center;
+    }
+    .pw-wrap{
+      display:flex; gap:10px; margin-top:14px;
+    }
+    input[type="password"]{
+      flex:1; padding:12px 14px; border-radius:12px; border:1px solid #e8c6cf;
+      outline:none; font-size:16px;
+    }
+    button{
+      border:0; border-radius:12px; padding:12px 16px; cursor:pointer;
+      background:var(--accent); color:#fff; font-weight:700; font-size:16px;
+      box-shadow:0 8px 20px var(--glow);
+      transition: transform .08s ease;
+    }
+    button:active{ transform:translateY(1px) }
+    .hint{margin-top:8px; font-size:13px; color:#6b6b6b; text-align:center}
+    .err{display:none; margin-top:10px; font-size:14px; color:#b00020; text-align:center}
+    .err.show{display:block}
+
+    /* ========== Nội dung chính ========== */
+    .scene{
+      min-height:100dvh;
+      display:grid;
+      grid-template-rows: auto auto 1fr auto;
+      align-items:center;
+      gap:24px;
+      padding:24px clamp(16px, 4vw, 48px) 40px;
+    }
+    /* Tiêu đề trung tâm */
+    .title{
+      text-align:center;
+      font-weight:900;
+      line-height:1.15;
+      letter-spacing:.5px;
+      font-size: clamp(28px, 6.5vw, 56px);
+      color:#1f1f1f;
+      text-shadow:
+        0 2px 0 rgba(255,255,255,.6),
+        0 8px 24px rgba(0,0,0,.12);
+    }
+    .title .heart-inline{ color:var(--accent); }
+
+    /* Dải trái tim bay (canvas + layer trái tim CSS) */
+    .float-hearts{ position:fixed; inset:0; pointer-events:none; z-index:0 }
+    /* Trái tim CSS dùng pseudo: before/after */
+    .heart{
+      --s: clamp(14px, 2.4vw, 24px);
+      position:absolute; width:var(--s); height:var(--s);
+      transform: rotate(-45deg);
+      background:var(--accent);
+      filter: drop-shadow(0 6px 12px var(--glow));
+      opacity:.85;
+      animation: floatUp linear forwards;
+    }
+    .heart:before, .heart:after{
+      content:""; position:absolute; width:var(--s); height:var(--s);
+      border-radius:50%; background:var(--accent);
+    }
+    .heart:before{ top:-50%; left:0 }
+    .heart:after{ left:50%; top:0 }
+    @keyframes floatUp{
+      from{ transform: translateY(0) rotate(-45deg); opacity:.0 }
+      10%{ opacity:.9 }
+      to{ transform: translateY(-120vh) rotate(-45deg); opacity:0 }
+    }
+
+    /* Trái tim lớn trang trí */
+    .big-heart{
+      width: clamp(120px, 26vw, 220px);
+      height: clamp(120px, 26vw, 220px);
+      margin-inline:auto;
+      position:relative;
+      transform: rotate(-45deg);
+      background: radial-gradient(circle at 30% 30%, #ff9eb1 0%, var(--accent) 60%);
+      filter: drop-shadow(0 22px 40px var(--glow));
+      border-radius: 16px;
+      isolation:isolate;
+    }
+    .big-heart:before, .big-heart:after{
+      content:""; position:absolute; inset:0;
+      background:inherit; border-radius:50%;
+    }
+    .big-heart:before{ top:-48%; }
+    .big-heart:after{ left:48%; }
+
+    /* Lời nhắn nhỏ */
+    .sub{
+      text-align:center; margin-top:6px;
+      font-size: clamp(14px, 3.2vw, 18px);
+      opacity:.85;
+    }
+
+    /* Bộ sưu tập ảnh dễ thương */
+    .gallery{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap:14px; z-index:1;
+    }
+    .polaroid{
+      background:#fff; border-radius:14px;
+      padding:10px 10px 18px;
+      box-shadow:
+        0 10px 24px rgba(0,0,0,.12),
+        0 2px 0 rgba(255,255,255,.6) inset;
+      transition: transform .16s ease, box-shadow .16s ease;
+      position:relative;
+    }
+    .polaroid:hover{
+      transform: translateY(-3px) rotateZ(-.4deg);
+      box-shadow: 0 16px 32px rgba(0,0,0,.16);
+    }
+    .polaroid img{
+      width:100%; height:170px; object-fit:cover; border-radius:10px;
+      display:block;
+    }
+    .polaroid p{
+      margin:8px 4px 0; font-size:13px; text-align:center; opacity:.75;
+    }
+
+    /* Chân trang */
+    footer{
+      text-align:center; padding:14px; opacity:.8; font-size:12px;
+    }
+
+    /* Ẩn nội dung cho tới khi mở khóa */
+    .scene.locked > *{ filter: blur(6px); pointer-events:none; user-select:none }
+    .scene.unlocked > *{ filter: none }
+
+    /* Accessible focus */
+    :focus-visible{ outline: 3px solid #2222; outline-offset: 2px }
+  </style>
+</head>
+<body>
+
+  <!-- Lớp trái tim bay -->
+  <div class="float-hearts" aria-hidden="true" id="floatLayer"></div>
+
+  <!-- Cổng mật khẩu -->
+  <div class="gate" id="gate">
+    <div class="card" role="dialog" aria-labelledby="pw-title" aria-modal="true">
+      <h1 id="pw-title">🔒 Nhập mật khẩu để mở trái tim</h1>
+      <div class="pw-wrap">
+        <input id="pw" type="password" placeholder="Mật khẩu…" autocomplete="current-password" />
+        <button id="btnOpen" type="button">Mở</button>
+      </div>
+      <div class="hint">Gợi ý: tên người đặc biệt 💖 (không dấu, chữ thường)</div>
+      <div class="err" id="err">Sai mật khẩu rồi nè, thử lại nhé! (^^)</div>
+    </div>
+  </div>
+
+  <!-- Nội dung chính -->
+  <main class="scene locked" id="scene" aria-live="polite">
+    <section aria-label="Tiêu đề & trái tim">
+      <div class="big-heart" aria-hidden="true"></div>
+      <h2 class="title">
+        Anh yêu em, <span class="heart-inline">DƯƠNG</span> À
+      </h2>
+      <p class="sub">Mỗi ngày đều muốn nói điều này với em. 💌</p>
+    </section>
+
+    <section class="gallery" aria-label="Hình ảnh dễ thương">
+      <!-- Thay các URL ảnh bằng ảnh của bạn -->
+      <figure class="polaroid">
+        <img src="https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1200&auto=format&fit=crop" alt="Mèo dễ thương" />
+        <p>Meow meow 🐾</p>
+      </figure>
+      <figure class="polaroid">
+        <img src="https://images.unsplash.com/photo-1487412912498-0447578fcca8?q=80&w=1200&auto=format&fit=crop" alt="Kẹo ngọt" />
+        <p>Ngọt như em 🍭</p>
+      </figure>
+      <figure class="polaroid">
+        <img src="https://images.unsplash.com/photo-1541976076758-347942db1978?q=80&w=1200&auto=format&fit=crop" alt="Gấu bông" />
+        <p>Ôm ôm 🤗</p>
+      </figure>
+      <figure class="polaroid">
+        <img src="https://images.unsplash.com/photo-1504208434309-cb69f4fe52b0?q=80&w=1200&auto=format&fit=crop" alt="Bóng bay trái tim" />
+        <p>Bay vào tim em 🎈</p>
+      </figure>
+      <figure class="polaroid">
+        <img src="https://images.unsplash.com/photo-1520975922284-9bcd8e775cd5?q=80&w=1200&auto=format&fit=crop" alt="Cupcake" />
+        <p>Ngọt ngào 🧁</p>
+      </figure>
+      <figure class="polaroid">
+        <img src="https://images.unsplash.com/photo-1521133573892-e44906baee46?q=80&w=1200&auto=format&fit=crop" alt="Hoa hồng" />
+        <p>Cho Dương 🌹</p>
+      </figure>
+    </section>
+
+    <footer>
+      Làm bởi người thương của Dương ♡
+    </footer>
+  </main>
+
+  <script>
+    // ======= CÀI ĐẶT: đổi mật khẩu ở đây =======
+    const PASSWORD = "duong"; // ví dụ: "duong" (chữ thường, không dấu)
+
+    const gate = document.getElementById('gate');
+    const scene = document.getElementById('scene');
+    const pwInput = document.getElementById('pw');
+    const btnOpen = document.getElementById('btnOpen');
+    const err = document.getElementById('err');
+    const floatLayer = document.getElementById('floatLayer');
+
+    // Focus vào ô mật khẩu ngay khi mở trang
+    window.addEventListener('load', () => pwInput.focus());
+
+    // Xử lý enter
+    pwInput.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter') tryOpen();
+    });
+    btnOpen.addEventListener('click', tryOpen);
+
+    function tryOpen(){
+      const typed = (pwInput.value || "").trim().toLowerCase();
+      if(typed === PASSWORD){
+        unlock();
+      }else{
+        err.classList.add('show');
+        pwInput.select();
+      }
+    }
+
+    function unlock(){
+      // Ẩn cổng + hiện nội dung
+      gate.classList.add('hidden');
+      scene.classList.remove('locked');
+      scene.classList.add('unlocked');
+
+      // Bắn trái tim ăn mừng
+      burstHearts(30);
+      // Rải trái tim bay nền liên tục
+      startFloatingHearts();
+    }
+
+    // Tạo 1 trái tim nhỏ bay lên
+    function spawnHeart(){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const duration = 4000 + Math.random()*3000;
+      const left = Math.random()*100;
+      const delay = Math.random()*800;
+
+      h.style.left = left + 'vw';
+      h.style.bottom = '-40px';
+      h.style.animationDuration = duration + 'ms';
+      h.style.animationDelay = delay + 'ms';
+      floatLayer.appendChild(h);
+
+      // Xóa khi kết thúc
+      setTimeout(()=> h.remove(), duration + delay + 100);
+    }
+
+    // Rải đều trái tim nền
+    let floatTimer;
+    function startFloatingHearts(){
+      // mỗi 300ms tạo 1 trái tim
+      floatTimer = setInterval(spawnHeart, 300);
+    }
+
+    // Bắn 1 loạt trái tim lúc mở khóa
+    function burstHearts(n=20){
+      for(let i=0;i<n;i++){
+        setTimeout(spawnHeart, i*60);
+      }
+    }
+  </script>
+</body>
+</html>
